@@ -19,7 +19,7 @@ jobs:
       issues: read
       pull-requests: read
     env:
-      STATS_CARD_OPTIONS: 'show_icons=true&hide_border=true&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&custom_title=SYSTEM+ACTIVITY'
+      STATS_CARD_OPTIONS: 'show_icons=true&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&border_color=30363d&custom_title=SYSTEM+ACTIVITY'
 
     steps:
       - name: Generate light and dark contribution snakes
@@ -63,7 +63,7 @@ jobs:
         continue-on-error: true
         with:
           card: top-langs
-          options: 'username=${{ github.repository_owner }}&layout=compact&langs_count=6&hide_border=true&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&custom_title=LANGUAGE+TELEMETRY'
+          options: 'username=${{ github.repository_owner }}&layout=compact&langs_count=6&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&border_color=30363d&custom_title=LANGUAGE+TELEMETRY'
           path: dist/github-top-langs.svg
 
       - name: Publish SVG files to the output branch
