@@ -1,0 +1,52 @@
+name: Update profile graphics
+
+on:
+  schedule:
+    # 每天 08:17（北京时间）。
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: profile-graphics-output
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Generate light and dark contribution snakes
+        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=%23007680
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=%2300F3FF&color_dots=%23161B22,%233D1B63,%237A2D9C,%23B72C9D,%23FF007F
+
+      - name: Generate GitHub stats card
+        uses: stats-organization/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be # v1.2.0
+        continue-on-error: true
+        with:
+          card: stats
+          options: 'username=${{ github.repository_owner }}&show_icons=true&hide_border=true&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&custom_title=SYSTEM+ACTIVITY'
+          path: dist/github-stats.svg
+
+      - name: Generate top languages card
+        uses: stats-organization/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be # v1.2.0
+        continue-on-error: true
+        with:
+          card: top-langs
+          options: 'username=${{ github.repository_owner }}&layout=compact&langs_count=6&hide_border=true&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&custom_title=LANGUAGE+TELEMETRY'
+          path: dist/github-top-langs.svg
+
+      - name: Publish SVG files to the output branch
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: output
+          publish_dir: dist
+          keep_files: true
+          disable_nojekyll: true
