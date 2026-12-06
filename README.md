@@ -47,7 +47,7 @@ mission:
 
 <!-- 统计卡片由 GitHub Readme Stats 在 Actions 中生成。首次运行成功后，output 分支才有这些 SVG。 -->
 <p align="center">
-  <img src="https://raw.githubusercontent.com/leepeng12/leepeng12/output/github-stats.svg" width="48%" alt="leepeng12 的 GitHub 活跃度统计" />
+  <img src="https://raw.githubusercontent.com/leepeng12/leepeng12/refs/heads/output/github-stats.svg" width="48%" alt="leepeng12 的 GitHub 活跃度统计" />
   <img src="https://raw.githubusercontent.com/leepeng12/leepeng12/output/github-top-langs.svg" width="48%" alt="leepeng12 的公开仓库语言分布" />
 </p>
 
