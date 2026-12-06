@@ -16,6 +16,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      issues: read
+      pull-requests: read
+    env:
+      STATS_CARD_OPTIONS: 'show_icons=true&hide_border=true&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&custom_title=SYSTEM+ACTIVITY'
 
     steps:
       - name: Generate light and dark contribution snakes
@@ -31,8 +35,28 @@ jobs:
         continue-on-error: true
         with:
           card: stats
-          options: 'username=${{ github.repository_owner }}&show_icons=true&hide_border=true&card_width=420&bg_color=0d1117&title_color=00f3ff&icon_color=ff007f&text_color=c9d1d9&custom_title=SYSTEM+ACTIVITY'
+          options: 'username=${{ github.repository_owner }}&${{ env.STATS_CARD_OPTIONS }}'
           path: dist/github-stats.svg
+
+      - name: Verify GitHub stats card and recover if needed
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          card=dist/github-stats.svg
+          if grep -Fq 'SYSTEM ACTIVITY' "$card" 2>/dev/null; then
+            exit 0
+          fi
+
+          # Preserve the previous published card if both renderers fail.
+          rm -f -- "$card"
+          candidate=$(mktemp)
+          trap 'rm -f -- "$candidate"' EXIT
+          curl --fail --silent --show-error --retry 2 --max-time 15 \
+            --output "$candidate" \
+            "https://github-stats-extended.vercel.app/api?username=${GITHUB_REPOSITORY_OWNER}&${STATS_CARD_OPTIONS}"
+          grep -Fq 'SYSTEM ACTIVITY' "$candidate"
+          mv -- "$candidate" "$card"
 
       - name: Generate top languages card
         uses: stats-organization/github-readme-stats-action@d82657a0e215a28ec48bfc9b3987999a279f93be # v1.2.0
